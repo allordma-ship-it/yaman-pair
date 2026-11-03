@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YamanPlayer — إضافة قائمة</title>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0F1A2B; color: #fff; font-family: system-ui, -apple-system, sans-serif; }
+    .wrap { max-width: 460px; margin: 0 auto; padding: 24px 18px 40px; }
+    .brand { font-size: 26px; font-weight: 800; direction: ltr; text-align: center; margin: 8px 0 4px; }
+    .brand span { color: #D4A853; }
+    h1 { font-size: 20px; font-weight: 600; text-align: center; color: #C5CDD8; margin: 0 0 22px; }
+    .card { background: #1E2B40; border: 1px solid #3E5068; border-radius: 20px; padding: 20px; }
+    .code { text-align: center; font-size: 15px; color: #C5CDD8; margin-bottom: 16px; }
+    .code b { display: block; font-size: 30px; letter-spacing: 6px; color: #D4A853; direction: ltr; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs button { flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #3E5068; background: #16233A; color: #C5CDD8; font-size: 16px; }
+    .tabs button.on { border-color: #D4A853; color: #fff; }
+    label { display: block; font-size: 14px; color: #C5CDD8; margin: 12px 0 6px; }
+    input { width: 100%; padding: 14px; font-size: 17px; border-radius: 12px; border: 2px solid #3E5068; background: #0F1A2B; color: #fff; direction: ltr; outline: none; }
+    input:focus { border-color: #D4A853; }
+    .save { width: 100%; margin-top: 22px; padding: 16px; font-size: 18px; font-weight: 700; border: 0; border-radius: 14px; background: #D4A853; color: #0F1A2B; }
+    .save:disabled { opacity: .6; }
+    .msg { margin-top: 16px; text-align: center; font-size: 15px; min-height: 22px; }
+    .msg.ok { color: #7bd88f; } .msg.err { color: #ff8a80; }
+    .hidden { display: none; }
+    .note { margin-top: 18px; font-size: 13px; color: #8291A6; line-height: 1.6; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div class="brand">YAMAN<span>PLAYER</span></div>
+    <h1 id="t-title">إضافة قائمة التشغيل إلى التلفاز</h1>
+    <div class="card">
+        <div class="code"><span id="t-code">رمز التلفاز</span><b id="code-view">------</b></div>
+        <div id="code-row" class="hidden">
+            <label for="code" id="t-code-in">اكتب الرمز الظاهر على التلفاز</label>
+            <input id="code" maxlength="6" autocapitalize="characters" autocomplete="off">
+        </div>
+        <div class="tabs">
+            <button id="tab-xt" class="on" type="button">Xtream Codes</button>
+            <button id="tab-m3u" type="button">M3U</button>
+        </div>
+        <form id="form" autocomplete="off">
+            <div id="xt">
+                <label for="host" id="t-host">عنوان السيرفر</label>
+                <input id="host" placeholder="http://example.com:8080" inputmode="url">
+                <label for="user" id="t-user">اسم المستخدم</label>
+                <input id="user" autocapitalize="off">
+                <label for="pass" id="t-pass">كلمة المرور</label>
+                <input id="pass" autocapitalize="off">
+            </div>
+            <div id="m3u" class="hidden">
+                <label for="url" id="t-url">رابط قائمة M3U</label>
+                <input id="url" placeholder="http://example.com/list.m3u" inputmode="url">
+            </div>
+            <button class="save" id="save" type="submit">حفظ وإرسال إلى التلفاز</button>
+        </form>
+        <div id="msg" class="msg"></div>
+    </div>
+    <div class="note" id="t-note">تُرسل البيانات مرة واحدة ثم تُحذف من الخادم فور استلام التلفاز لها.</div>
+</div>
+<script>
+// ضع هنا نفس رابط Firebase الموجود في js/pairing-config.js على التلفاز
+var DB_URL = "https://yamanplayer-33905-default-rtdb.europe-west1.firebasedatabase.app";
+
+(function () {
+    var params = new URLSearchParams(location.search);
+    var lang = ["en", "de"].indexOf(params.get("lang")) !== -1 ? params.get("lang") : "ar";
+    var T = {
+        en: { title: "Send your playlist to the TV", code: "TV code", codeIn: "Type the code shown on the TV",
+              host: "Server address", user: "Username", pass: "Password", url: "M3U playlist URL",
+              save: "Save and send to TV", note: "Your details are sent once and deleted from the server as soon as the TV receives them.",
+              sending: "Sending...", ok: "Sent ✓ Look at your TV now.", err: "Sending failed: ", fill: "Please fill in all fields",
+              badCode: "The TV code must be 6 characters", noDb: "This page is not set up yet (DB_URL is empty)." },
+        de: { title: "Playlist an den Fernseher senden", code: "TV-Code", codeIn: "Code vom Fernseher eingeben",
+              host: "Server-Adresse", user: "Benutzername", pass: "Passwort", url: "M3U-Playlist-URL",
+              save: "Speichern und an TV senden", note: "Deine Daten werden einmal gesendet und gelöscht, sobald der Fernseher sie empfangen hat.",
+              sending: "Wird gesendet...", ok: "Gesendet ✓ Schau jetzt auf den Fernseher.", err: "Senden fehlgeschlagen: ", fill: "Bitte alle Felder ausfüllen",
+              badCode: "Der TV-Code muss 6 Zeichen haben", noDb: "Diese Seite ist noch nicht eingerichtet (DB_URL ist leer)." },
+        ar: { sending: "جاري الإرسال...", ok: "تم الإرسال ✓ انظر إلى التلفاز الآن.", err: "فشل الإرسال: ",
+              fill: "الرجاء تعبئة كل الحقول", badCode: "رمز التلفاز يجب أن يكون 6 أحرف", noDb: "الصفحة غير مُعدّة بعد (DB_URL فارغ)." }
+    }[lang];
+    if (lang !== "ar") {
+        document.documentElement.dir = "ltr"; document.documentElement.lang = lang;
+        [["t-title", "title"], ["t-code", "code"], ["t-code-in", "codeIn"], ["t-host", "host"], ["t-user", "user"],
+         ["t-pass", "pass"], ["t-url", "url"], ["save", "save"], ["t-note", "note"]].forEach(function (p) {
+            document.getElementById(p[0]).textContent = T[p[1]];
+        });
+    }
+
+    var $ = function (id) { return document.getElementById(id); };
+    var code = (params.get("code") || "").toUpperCase();
+    if (/^[A-Z2-9]{6}$/.test(code)) $("code-view").textContent = code;
+    else { $("code-view").textContent = "------"; $("code-row").classList.remove("hidden"); }
+
+    var type = "xtream";
+    function setType(tp) {
+        type = tp;
+        $("tab-xt").classList.toggle("on", tp === "xtream");
+        $("tab-m3u").classList.toggle("on", tp === "m3u");
+        $("xt").classList.toggle("hidden", tp !== "xtream");
+        $("m3u").classList.toggle("hidden", tp !== "m3u");
+    }
+    $("tab-xt").onclick = function () { setType("xtream"); };
+    $("tab-m3u").onclick = function () { setType("m3u"); };
+
+    function show(text, cls) { var m = $("msg"); m.textContent = text; m.className = "msg " + (cls || ""); }
+
+    $("form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!DB_URL) { show(T.noDb, "err"); return; }
+        var c = /^[A-Z2-9]{6}$/.test(code) ? code : $("code").value.trim().toUpperCase();
+        if (!/^[A-Z2-9]{6}$/.test(c)) { show(T.badCode, "err"); return; }
+        var data = { type: type, ts: Date.now() };
+        if (type === "xtream") {
+            data.host = $("host").value.trim(); data.username = $("user").value.trim(); data.password = $("pass").value.trim();
+            if (!data.host || !data.username || !data.password) { show(T.fill, "err"); return; }
+        } else {
+            data.url = $("url").value.trim();
+            if (!data.url) { show(T.fill, "err"); return; }
+        }
+        $("save").disabled = true;
+        show(T.sending);
+        fetch(DB_URL.replace(/\/+$/, "") + "/pair/" + c + ".json", { method: "PUT", body: JSON.stringify(data) })
+            .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); show(T.ok, "ok"); })
+            .catch(function (err) { show(T.err + err.message, "err"); $("save").disabled = false; });
+    });
+})();
+</script>
+</body>
+</html>
