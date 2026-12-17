@@ -3,34 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YamanPlayer — إضافة قائمة</title>
+<title>SPlayer — إضافة قائمة</title>
 <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #0F1A2B; color: #fff; font-family: system-ui, -apple-system, sans-serif; }
-    .wrap { max-width: 460px; margin: 0 auto; padding: 24px 18px 40px; }
-    .brand { font-size: 26px; font-weight: 800; direction: ltr; text-align: center; margin: 8px 0 4px; }
-    .brand span { color: #D4A853; }
-    h1 { font-size: 20px; font-weight: 600; text-align: center; color: #C5CDD8; margin: 0 0 22px; }
-    .card { background: #1E2B40; border: 1px solid #3E5068; border-radius: 20px; padding: 20px; }
-    .code { text-align: center; font-size: 15px; color: #C5CDD8; margin-bottom: 16px; }
-    .code b { display: block; font-size: 30px; letter-spacing: 6px; color: #D4A853; direction: ltr; margin-top: 4px; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 20% 0%, rgba(20,92,130,0.28), transparent 55%), radial-gradient(ellipse at 90% 100%, rgba(230,188,92,0.12), transparent 50%), #09111F; color: #F8FAFC; font-family: system-ui, -apple-system, sans-serif; }
+    .wrap { max-width: 460px; margin: 0 auto; padding: 28px 18px 44px; }
+    .brand { display: flex; align-items: center; justify-content: center; gap: 10px; direction: ltr; margin: 4px 0 10px; }
+    .brand .brand-sub { font-size: 21px; font-weight: 600; letter-spacing: 1.8px; color: #DCE3EC; text-transform: lowercase; margin-top: 4px; }
+    .brand-logo { width: 56px; height: 56px; flex-shrink: 0; }
+    h1 { font-size: 18px; font-weight: 600; text-align: center; color: #94A3B8; margin: 0 0 22px; }
+    .card { background: linear-gradient(160deg, #132138 0%, #0E182B 100%); border: 1px solid rgba(148,175,214,0.2); border-radius: 22px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    .code { text-align: center; font-size: 14px; color: #94A3B8; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(148,175,214,0.12); }
+    .code b { display: block; font-size: 32px; letter-spacing: 7px; color: #E6BC5C; direction: ltr; margin-top: 4px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tabs button { flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #3E5068; background: #16233A; color: #C5CDD8; font-size: 16px; }
-    .tabs button.on { border-color: #D4A853; color: #fff; }
-    label { display: block; font-size: 14px; color: #C5CDD8; margin: 12px 0 6px; }
-    input { width: 100%; padding: 14px; font-size: 17px; border-radius: 12px; border: 2px solid #3E5068; background: #0F1A2B; color: #fff; direction: ltr; outline: none; }
-    input:focus { border-color: #D4A853; }
-    .save { width: 100%; margin-top: 22px; padding: 16px; font-size: 18px; font-weight: 700; border: 0; border-radius: 14px; background: #D4A853; color: #0F1A2B; }
+    .tabs button { flex: 1; padding: 12px; border-radius: 12px; border: 2px solid rgba(148,175,214,0.2); background: #0D1729; color: #94A3B8; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .tabs button.on { border-color: #E6BC5C; background: rgba(230,188,92,0.14); color: #fff; }
+    label { display: block; font-size: 14px; color: #CBD5E1; margin: 12px 0 6px; font-weight: 500; }
+    input { width: 100%; padding: 13px 14px; font-size: 16px; border-radius: 12px; border: 2px solid rgba(148,175,214,0.2); background: #09111F; color: #fff; direction: ltr; outline: none; }
+    input[dir="auto"] { direction: auto; }
+    input:focus { border-color: #E6BC5C; }
+    .save { width: 100%; margin-top: 22px; padding: 16px; font-size: 17px; font-weight: 800; border: 0; border-radius: 14px; background: linear-gradient(90deg, #E6BC5C 0%, #D4A853 100%); color: #09111F; cursor: pointer; }
     .save:disabled { opacity: .6; }
-    .msg { margin-top: 16px; text-align: center; font-size: 15px; min-height: 22px; }
-    .msg.ok { color: #7bd88f; } .msg.err { color: #ff8a80; }
+    .msg { margin-top: 16px; text-align: center; font-size: 15px; min-height: 22px; font-weight: 600; }
+    .msg.ok { color: #4ADE80; } .msg.err { color: #F87171; }
     .hidden { display: none; }
     .note { margin-top: 18px; font-size: 13px; color: #8291A6; line-height: 1.6; text-align: center; }
 </style>
 </head>
 <body>
 <div class="wrap">
-    <div class="brand">YAMAN<span>PLAYER</span></div>
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="np-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FCE07C"/><stop offset="100%" stop-color="#DF9E27"/></linearGradient></defs><rect x="3" y="3" width="94" height="94" rx="22" fill="#0A1426" stroke="#E6BC5C" stroke-width="4.5"/><path d="M31 24.5C31 21 34.8 18.9 37.8 20.6L78.2 46.1C81 47.9 81 52.1 78.2 53.9L37.8 79.4C34.8 81.1 31 79 31 75.5Z" fill="url(#np-m)"/><path d="M53.85 40.23L53.85 44.64Q52.13 43.87 50.5 43.48Q48.87 43.09 47.42 43.09Q45.49 43.09 44.57 43.62Q43.65 44.15 43.65 45.27Q43.65 46.1 44.27 46.57Q44.89 47.04 46.53 47.37L48.81 47.83Q52.28 48.53 53.75 49.95Q55.21 51.37 55.21 54.0Q55.21 57.44 53.17 59.12Q51.13 60.8 46.93 60.8Q44.95 60.8 42.96 60.42Q40.96 60.05 38.97 59.31L38.97 54.78Q40.96 55.84 42.82 56.37Q44.69 56.91 46.41 56.91Q48.17 56.91 49.11 56.32Q50.04 55.74 50.04 54.65Q50.04 53.67 49.41 53.14Q48.77 52.61 46.87 52.2L44.8 51.74Q41.67 51.07 40.23 49.6Q38.79 48.14 38.79 45.66Q38.79 42.55 40.79 40.87Q42.8 39.2 46.57 39.2Q48.28 39.2 50.1 39.46Q51.91 39.72 53.85 40.23Z" fill="#0A1426"/></svg><span class="brand-sub">player</span></div>
     <h1 id="t-title">إضافة قائمة التشغيل إلى التلفاز</h1>
     <div class="card">
         <div class="code"><span id="t-code">رمز التلفاز</span><b id="code-view">------</b></div>
@@ -43,6 +45,8 @@
             <button id="tab-m3u" type="button">M3U</button>
         </div>
         <form id="form" autocomplete="off">
+            <label for="name" id="t-name">اسم القائمة (اختياري)</label>
+            <input id="name" dir="auto" placeholder="مثال: اشتراك البيت">
             <div id="xt">
                 <label for="host" id="t-host">عنوان السيرفر</label>
                 <input id="host" placeholder="http://example.com:8080" inputmode="url">
@@ -70,11 +74,13 @@ var DB_URL = "https://yamanplayer-33905-default-rtdb.europe-west1.firebasedataba
     var lang = ["en", "de"].indexOf(params.get("lang")) !== -1 ? params.get("lang") : "ar";
     var T = {
         en: { title: "Send your playlist to the TV", code: "TV code", codeIn: "Type the code shown on the TV",
+              name: "Playlist name (optional)", namePh: "e.g. Home Subscription",
               host: "Server address", user: "Username", pass: "Password", url: "M3U playlist URL",
               save: "Save and send to TV", note: "Your details are sent once and deleted from the server as soon as the TV receives them.",
               sending: "Sending...", ok: "Sent ✓ Look at your TV now.", err: "Sending failed: ", fill: "Please fill in all fields",
               badCode: "The TV code must be 6 characters", noDb: "This page is not set up yet (DB_URL is empty)." },
         de: { title: "Playlist an den Fernseher senden", code: "TV-Code", codeIn: "Code vom Fernseher eingeben",
+              name: "Playlist-Name (optional)", namePh: "z.B. Wohnzimmer",
               host: "Server-Adresse", user: "Benutzername", pass: "Passwort", url: "M3U-Playlist-URL",
               save: "Speichern und an TV senden", note: "Deine Daten werden einmal gesendet und gelöscht, sobald der Fernseher sie empfangen hat.",
               sending: "Wird gesendet...", ok: "Gesendet ✓ Schau jetzt auf den Fernseher.", err: "Senden fehlgeschlagen: ", fill: "Bitte alle Felder ausfüllen",
@@ -84,10 +90,11 @@ var DB_URL = "https://yamanplayer-33905-default-rtdb.europe-west1.firebasedataba
     }[lang];
     if (lang !== "ar") {
         document.documentElement.dir = "ltr"; document.documentElement.lang = lang;
-        [["t-title", "title"], ["t-code", "code"], ["t-code-in", "codeIn"], ["t-host", "host"], ["t-user", "user"],
+        [["t-title", "title"], ["t-code", "code"], ["t-code-in", "codeIn"], ["t-name", "name"], ["t-host", "host"], ["t-user", "user"],
          ["t-pass", "pass"], ["t-url", "url"], ["save", "save"], ["t-note", "note"]].forEach(function (p) {
             document.getElementById(p[0]).textContent = T[p[1]];
         });
+        document.getElementById("name").placeholder = T.namePh;
     }
 
     var $ = function (id) { return document.getElementById(id); };
@@ -113,7 +120,7 @@ var DB_URL = "https://yamanplayer-33905-default-rtdb.europe-west1.firebasedataba
         if (!DB_URL) { show(T.noDb, "err"); return; }
         var c = /^[A-Z2-9]{6}$/.test(code) ? code : $("code").value.trim().toUpperCase();
         if (!/^[A-Z2-9]{6}$/.test(c)) { show(T.badCode, "err"); return; }
-        var data = { type: type, ts: Date.now() };
+        var data = { type: type, name: $("name").value.trim(), ts: Date.now() };
         if (type === "xtream") {
             data.host = $("host").value.trim(); data.username = $("user").value.trim(); data.password = $("pass").value.trim();
             if (!data.host || !data.username || !data.password) { show(T.fill, "err"); return; }
